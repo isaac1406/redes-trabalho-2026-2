@@ -1,0 +1,9 @@
+data: 2026-12-14T19:21:58+00:00
+SO: Ubuntu 24.04.5 LTS
+kernel: 6.8.0-155-generic
+CPUs: 4   RAM: 3.8Gi
+mininet: 2.3.0
+iperf3: iperf 3.16 (cJSON 1.7.15)
+python: Python 3.12.3
+cc disponiveis: reno cubic scalable
+tcp_no_metrics_save: 1
