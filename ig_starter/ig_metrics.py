@@ -9,9 +9,9 @@ Notacao (Secao 3 do enunciado):
     I(x) = n (rho - log rho - 1), rho = AM(z) sum(mu) / c        (ineficiencia)
     D_IS(x || x*) = U(x) + I(x),  x* = c mu / sum(mu)            (decomposicao pitagorica)
 
-As funcoes marcadas com TODO fazem parte do trabalho:
+As funcoes que eram TODO foram implementadas pelo grupo:
     detect_backoffs  -> Parte 4 (pergunta 4.3)
-    sync_estimate    -> Parte 6 (pergunta 6.1)
+    sync_estimate    -> estimador s_hat (usado na pergunta 4.3; bonus B13)
 """
 
 from __future__ import annotations
@@ -112,33 +112,77 @@ def throughput_mbps(df: pd.DataFrame, t_from: float | None = None, t_to: float |
     return float(8e-6 * (d["bytes_acked"].iloc[-1] - d["bytes_acked"].iloc[0]) / dt)
 
 
-# ----------------------------------------------------------------------------- TODO
+# ----------------------------------------------------------------------------- perdas
 def detect_backoffs(t, cwnd, ssthresh=None, drop_frac: float = 0.2,
                     timeout_cwnd: int = 2) -> tuple[np.ndarray, np.ndarray]:
     """Detecta reducoes de janela de UM fluxo.
 
     Parametros: t, cwnd (e opcionalmente ssthresh) de um fluxo, na ordem do CSV.
-    Regra sugerida: ha uma reducao na amostra k se ssthresh mudou, ou se
-    cwnd[k] < (1 - drop_frac) cwnd[k-1]. Atencao: no Linux a cwnd cai aos poucos durante
-    a recuperacao (PRR, RFC 6937), ao longo de ~1 RTT; amostrando a cada 10 ms, a queda
-    entre duas amostras seguidas costuma ser pequena. A mudanca de ssthresh e o sinal
-    mais confiavel. Uma reducao para cwnd <= timeout_cwnd e um timeout.
+    Devolve (t_reducoes, t_timeouts): instantes (s) da ultima amostra ANTES de cada reducao.
 
-    Devolve (t_reducoes, t_timeouts), dois arrays de instantes em segundos.
+    Implementacao (Parte 4, pergunta 4.3). Uma reducao comeca na amostra k quando
+      (a) o ssthresh muda (inclusive NaN -> valor, a saida do slow start), ou
+      (b) a cwnd comeca a cair e a descida inteira (amostras seguidas sem subir) leva a
+          cwnd a menos de (1 - drop_frac) do valor de pico, cwnd[k-1].
+    A descida e percorrida ate a cwnd voltar a subir, e conta como UM evento: no Linux a
+    cwnd cai aos poucos durante a recuperacao (PRR, RFC 6937), ao longo de ~1 RTT.
+
+    Por que (b) e necessario: nos nossos dados o ssthresh NAO muda quando a janela no corte
+    e igual a do corte anterior (ex.: Parte 2, q = 20, ssthresh = 11 em ~80 cortes seguidos).
+    So o sinal (a) perderia a maioria das reducoes.
+
+    Se o minimo da descida for <= timeout_cwnd, a reducao e um timeout (contado a parte).
     """
-    # TODO (Parte 4, pergunta 4.3)
-    raise NotImplementedError
+    t = np.asarray(t, float)
+    c = np.asarray(cwnd, float)
+    ss = None if ssthresh is None else np.asarray(ssthresh, float)
+    n = c.size
+    red, tos = [], []
+    k = 1
+    while k < n:
+        ss_mudou = False
+        if ss is not None and np.isfinite(ss[k]):
+            ss_mudou = (not np.isfinite(ss[k - 1])) or ss[k] != ss[k - 1]
+        caiu = c[k] < c[k - 1]
+        if not (ss_mudou or caiu):
+            k += 1
+            continue
+        j = k
+        while j + 1 < n and c[j + 1] <= c[j]:
+            j += 1
+        pico, minimo = c[k - 1], c[k:j + 1].min()
+        if ss_mudou or minimo <= (1.0 - drop_frac) * pico:
+            (tos if minimo <= timeout_cwnd else red).append(t[k - 1])
+        k = j + 1
+    return np.asarray(red), np.asarray(tos)
+
+
+def group_events(backoffs: list[tuple[float, str]], delta: float) -> list[dict]:
+    """Agrupa reducoes de todos os fluxos em eventos (janela delta a partir da primeira).
+
+    Devolve uma lista de eventos {t0, t1, flows}, em ordem de tempo.
+    """
+    evs: list[dict] = []
+    for t, f in sorted(backoffs):
+        if evs and t - evs[-1]["t0"] <= delta:
+            evs[-1]["flows"].add(f)
+            evs[-1]["t1"] = t
+        else:
+            evs.append({"t0": t, "t1": t, "flows": {f}})
+    return evs
 
 
 def sync_estimate(backoffs: list[tuple[float, str]], n: int, delta: float) -> tuple[float, float]:
     """Estimador da sincronizacao de perdas, s_hat = (m_bar - 1)/(n - 1).
 
     backoffs: lista de (t, fluxo) com as reducoes de TODOS os fluxos.
-    Agrupe as reducoes em eventos: um evento comeca na primeira reducao ainda nao
-    agrupada e inclui as reducoes ate delta segundos depois. m e o numero de fluxos
-    DISTINTOS atingidos no evento; m_bar e a media de m.
+    Um evento comeca na primeira reducao ainda nao agrupada e inclui as reducoes ate delta
+    segundos depois. m = numero de fluxos DISTINTOS atingidos no evento; m_bar = media de m.
 
     Devolve (s_hat, m_bar).
     """
-    # TODO (Parte 6, pergunta 6.1)
-    raise NotImplementedError
+    evs = group_events(backoffs, delta)
+    if not evs:
+        return float("nan"), float("nan")
+    m_bar = float(np.mean([len(e["flows"]) for e in evs]))
+    return (m_bar - 1.0) / (n - 1.0), m_bar
