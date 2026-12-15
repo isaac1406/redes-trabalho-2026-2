@@ -100,9 +100,9 @@ def on_page(c, doc):
     w, h = A4
     if doc.page == 1:
         c.setFillColor(NAVY)
-        c.rect(0, h - 7.0 * cm, w, 7.0 * cm, fill=1, stroke=0)
+        c.rect(0, h - 8.6 * cm, w, 8.6 * cm, fill=1, stroke=0)
         c.setFillColor(TEAL)
-        c.rect(0, h - 7.15 * cm, w, 0.15 * cm, fill=1, stroke=0)
+        c.rect(0, h - 8.75 * cm, w, 0.15 * cm, fill=1, stroke=0)
         c.setFillColor(colors.white)
         c.setFont("DV", 9.5)
         c.drawString(2 * cm, h - 1.6 * cm, "REDES DE COMPUTADORES · IC/UFRJ · 2026/2 · PROFS. DANIEL MENASCHÉ E HEUDSON MIRANDOLA")
@@ -111,12 +111,15 @@ def on_page(c, doc):
         c.drawString(2 * cm, h - 3.8 * cm, "e a geometria da informação do AIMD")
         c.setFont("DV", 10.5)
         c.setFillColor(colors.HexColor("#cfe3e1"))
-        c.drawString(2 * cm, h - 4.8 * cm, "Relatório final do trabalho — Partes 1 a 5")
-        c.drawString(2 * cm, h - 5.4 * cm, "Grupo: [nome 1 — DRE] · [nome 2 — DRE] · [nome 3 — DRE] · [nome 4 — DRE] · [nome 5 — DRE]")
+        c.drawString(2 * cm, h - 4.8 * cm, "Relatório final do trabalho — Partes 1 a 5 · Grupo 10")
+        c.setFont("DV", 9.5)
+        c.drawString(2 * cm, h - 5.6 * cm, "Isaac Maiolino Vianna (DRE 124023330) · Rafael Mello dos Santos (DRE 124016171)")
+        c.drawString(2 * cm, h - 6.1 * cm, "Carlos Felipe dos Santos Pereira (DRE 124053979) · Felipe de Oliveira Alves Ferreira (DRE 124045471)")
+        c.drawString(2 * cm, h - 6.6 * cm, "Rodrigo dos Reis Marques (DRE 123585711)")
         c.setFillColor(colors.white)
         c.setFont("DVB", 10)
-        c.drawString(2 * cm, h - 6.2 * cm, "Repositório: " + URL)
-        c.linkURL(URL, (2 * cm, h - 6.4 * cm, w - 2 * cm, h - 5.9 * cm), relative=0)
+        c.drawString(2 * cm, h - 7.7 * cm, "Repositório: " + URL)
+        c.linkURL(URL, (2 * cm, h - 7.9 * cm, w - 2 * cm, h - 7.4 * cm), relative=0)
     else:
         c.setStrokeColor(LINE)
         c.setLineWidth(0.5)
@@ -136,7 +139,7 @@ doc = BaseDocTemplate(OUT, pagesize=A4, leftMargin=2 * cm, rightMargin=2 * cm, t
                       title="Trabalho de Redes 2026/2 — relatório final", author="Grupo")
 W = A4[0] - 4 * cm
 doc.addPageTemplates([
-    PageTemplate("first", [Frame(2 * cm, 2 * cm, W, A4[1] - 2 * cm - 8.0 * cm)], onPage=on_page, autoNextPageTemplate="rest"),
+    PageTemplate("first", [Frame(2 * cm, 2 * cm, W, A4[1] - 2 * cm - 9.6 * cm)], onPage=on_page, autoNextPageTemplate="rest"),
     PageTemplate("rest", [Frame(2 * cm, 2 * cm, W, A4[1] - 4 * cm)], onPage=on_page)])
 st = []
 A = st.append
@@ -178,7 +181,7 @@ sudo ./setup/instalar.sh && sudo ./setup/verificar.sh     # ambiente (Parte 1)
 sudo ./run_p2.sh      # Parte 2: 6 rodadas, ~22 min
 sudo ./run_p4.sh      # Parte 4: 3 rodadas, ~8 min
 sudo ./run_p5.sh      # Parte 5: 12 rodadas, ~45 min
-./plot_all.sh         # regenera TODOS os graficos e tabelas a partir de dados/ (sem Mininet, sem sudo)
+./plot_all.sh         # regenera todos os graficos e tabelas (sem Mininet)
 """))
 A(P("Para só refazer as análises e os gráficos com os nossos dados brutos basta Python 3 com numpy, pandas e "
     "matplotlib: <font face='DVM'>git clone</font> e <font face='DVM'>./plot_all.sh</font>. O README lista qual script "
@@ -448,16 +451,26 @@ A(bullets([
 ]))
 
 A(P("Declaração de contribuição", "h1"))
-A(P("[Preencher com um parágrafo dizendo o que cada membro fez. Exemplo: Isaac montou o ambiente (VM, instalação, "
-    "verificação), o repositório e os scripts de experimento, e rodou as Partes 2, 4 e 5; [nome] fez ...; [nome] escreveu "
-    "...; todos revisaram o relatório e os slides.]", "box"))
+A(table([
+    ["Integrante", "Contribuição"],
+    ["Isaac Maiolino Vianna", "Montou o ambiente de experimentos, o repositório e os scripts de execução; rodou todas as "
+     "rodadas das Partes 2, 4 e 5; organizou as análises, o relatório e os slides. Na apresentação, abre e explica "
+     "o que foi medido."],
+    ["Rafael Mello dos Santos", "Parte 2: análise do bufferbloat (perguntas 2.1 a 2.4) e conferência dos números de RTT, "
+     "fila e janela. Apresenta a Parte 2."],
+    ["Carlos Felipe dos Santos Pereira", "Parte 3 e início da Parte 4: contas do aquecimento (3.1 e 3.2), gráfico das "
+     "janelas (4.1) e decomposição D = U + I (4.2). Apresenta 4.1 e 4.2."],
+    ["Felipe de Oliveira Alves Ferreira", "Parte 4: detecção das perdas, análise dos eventos (4.3) e razão por ciclo (4.4). "
+     "Apresenta 4.3 e 4.4."],
+    ["Rodrigo dos Reis Marques", "Parte 5: lei de escala e estimativa de α (5.1 e 5.2), e as conclusões. Apresenta a "
+     "Parte 5, as conclusões e o encerramento."],
+], [5.0, 12.0]))
+A(Spacer(1, 4))
+A(P("Todos os integrantes revisaram o relatório e os slides."))
 A(P("Declaração de uso de IA", "h1"))
-A(P("O grupo usou o assistente Claude (Anthropic) para: preparar o roteiro de instalação da VM e os scripts "
-    "<font face='DVM'>run_p*.sh</font>, <font face='DVM'>plot_all.sh</font> e <font face='DVM'>setup/</font>; escrever o código "
-    "de análise (<font face='DVM'>detect_backoffs</font>, <font face='DVM'>analise/*.py</font>) e as figuras; e redigir uma "
-    "primeira versão deste relatório. Os experimentos foram rodados pelo grupo na VM descrita acima, e todos os números vêm "
-    "dos dados brutos do repositório, regeneráveis com <font face='DVM'>./plot_all.sh</font>. Nenhum dado foi ajustado. "
-    "O grupo revisou o código e o texto e se responsabiliza por eles."))
+A(P("O grupo usou ferramentas de inteligência artificial como apoio para escrever o código de análise, gerar os gráficos "
+    "e revisar o texto deste relatório. Os experimentos foram rodados pelo grupo, e todos os números vêm dos dados brutos "
+    "do repositório. O grupo revisou todo o conteúdo e se responsabiliza por ele."))
 A(P("Referências", "h2"))
 A(bullets([
     "Enunciado do Trabalho de Redes 2026/2 e código <font face='DVM'>ig_starter</font> (github.com/danielsadoc/trabalho-redes-ig).",

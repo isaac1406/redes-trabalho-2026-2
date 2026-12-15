@@ -1,6 +1,6 @@
 # Trabalho de Redes 2026/2 — Bufferbloat e geometria da informação do AIMD
 
-Grupo: _(nomes e DREs)_ · Disciplina: Redes de Computadores, IC/UFRJ · Profs. Daniel Menasché e Heudson Mirandola
+Grupo 10: Isaac Maiolino Vianna (124023330), Rafael Mello dos Santos (124016171), Carlos Felipe dos Santos Pereira (124053979), Felipe de Oliveira Alves Ferreira (124045471), Rodrigo dos Reis Marques (123585711) · Disciplina: Redes de Computadores, IC/UFRJ · Profs. Daniel Menasché e Heudson Mirandola
 
 Código-base: [`danielsadoc/trabalho-redes-ig`](https://github.com/danielsadoc/trabalho-redes-ig),
 pasta `ig_starter/`, copiada no commit `03413b9`. O grupo implementou `detect_backoffs`,
@@ -87,6 +87,6 @@ Código: MIT ([`LICENSE`](LICENSE)). Dados em `dados/`: CC BY 4.0 ([`dados/LICEN
 
 ## Uso de IA
 
-O grupo usou o Claude (Anthropic) como assistente para montar o ambiente, escrever scripts de
-análise e revisar o texto. Todo o código e os números foram conferidos e são de responsabilidade
-do grupo (ver a declaração no relatório).
+O grupo usou ferramentas de inteligência artificial como apoio para escrever o código de análise, gerar os
+gráficos e revisar o texto do relatório. Os experimentos foram rodados pelo grupo e todos os números vêm dos
+dados brutos deste repositório. O grupo revisou todo o conteúdo e se responsabiliza por ele.
